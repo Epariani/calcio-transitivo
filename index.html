@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcio e Transitività · Avvento 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="testata">
+  <div class="sopratitolo">Calendario dell'Avvento 2026 · casella n. 10</div>
+  <h1>Calcio e Transitività</h1>
+  <p class="sottotitolo">Se A batte B e B batte C, allora A batte C? Guarda la matrice delle vittorie riempirsi, giornata dopo giornata, finché la classifica diventa un assurdo.</p>
+</header>
+
+<main>
+<nav class="schede" role="tablist">
+  <button type="button" role="tab" id="tab-veri" class="attiva" aria-selected="true">Campionati veri</button>
+  <button type="button" role="tab" id="tab-sint" aria-selected="false">Campionato sintetico</button>
+</nav>
+
+<!-- ============================== CONTROLLI ============================== -->
+<section class="pannello controlli">
+  <div id="ctrl-veri" class="riga-ctrl">
+    <label class="campo"><span>Campionato</span><select id="lega"></select></label>
+    <label class="campo"><span>Stagione</span><select id="stagione"></select></label>
+  </div>
+  <div id="ctrl-sint" class="riga-ctrl" hidden>
+    <label class="campo"><span>Come la stagione</span><select id="sint-come"></select></label>
+    <label class="campo stretto"><span>Squadre <output id="n-val">20</output></span>
+      <input type="range" id="sint-n" min="4" max="20" step="2" value="20"></label>
+    <label class="campo stretto"><span>Disuguaglianza <i>s</i> <output id="s-val">0.64</output></span>
+      <input type="range" id="sint-s" min="0" max="1" step="0.01" value="0.64"></label>
+    <label class="campo stretto"><span>Pareggio nel vettore <output id="d-val">0.29</output></span>
+      <input type="range" id="sint-d" min="0" max="0.6" step="0.01" value="0.29"></label>
+    <div class="campo"><span>Regola della partita</span>
+      <div class="segmenti" id="sint-regola">
+        <label><input type="radio" name="regola" value="accordo" checked><span>Accordo</span></label>
+        <label><input type="radio" name="regola" value="media"><span>Media</span></label>
+      </div></div>
+    <div class="campo"><span>&nbsp;</span><button type="button" id="genera" class="primario">Nuovo campionato</button></div>
+  </div>
+  <div class="riga-ctrl secondaria">
+    <div class="campo"><span>Frecce</span>
+      <div class="segmenti" id="modo">
+        <label><input type="radio" name="modo" value="S" checked><span>Forti: solo vittorie</span></label>
+        <label><input type="radio" name="modo" value="W"><span>Deboli: vittorie e pareggi</span></label>
+      </div></div>
+    <label class="campo"><span>Ordine delle squadre</span>
+      <select id="ordine">
+        <option value="finale">classifica finale</option>
+        <option value="attuale">classifica al momento</option>
+        <option value="alfa">alfabetico</option>
+      </select></label>
+    <div class="campo"><span>Ciclo mostrato</span>
+      <div class="segmenti" id="quale-ciclo">
+        <label><input type="radio" name="ciclo" value="primo" checked><span>Il primo</span></label>
+        <label><input type="radio" name="ciclo" value="ham"><span>Giro completo</span></label>
+      </div></div>
+  </div>
+</section>
+
+<!-- ============================== TEMPO ============================== -->
+<section class="pannello tempo">
+  <div class="riga-tempo">
+    <button type="button" id="play" class="tondo" aria-label="Avvia">▶</button>
+    <button type="button" id="indietro" class="piccolo" title="Giornata precedente">−1 g</button>
+    <input type="range" id="t" min="0" max="380" value="0" aria-label="Partite giocate">
+    <button type="button" id="avanti" class="piccolo" title="Giornata successiva">+1 g</button>
+    <select id="velocita" aria-label="Velocità">
+      <option value="1">1 partita</option>
+      <option value="g" selected>1 giornata</option>
+    </select>
+  </div>
+  <div class="riga-info">
+    <div id="info-t" class="info-t"></div>
+    <div id="salti" class="salti"></div>
+  </div>
+</section>
+
+<!-- ============================== VISTE ============================== -->
+<section class="griglia">
+  <div class="pannello">
+    <h2>La matrice delle vittorie</h2>
+    <p class="nota">Riga <b>batte</b> colonna. Le colonne sono numerate come le righe.</p>
+    <div id="matrice" class="contenitore-svg"></div>
+    <div class="legenda" id="leg-matrice"></div>
+  </div>
+  <div class="pannello">
+    <h2>Il grafo</h2>
+    <p class="nota">Una freccia da A a B se A ha battuto B. Clicca una squadra per cercare un ciclo che passa da lei.</p>
+    <div id="grafo" class="contenitore-svg"></div>
+    <div class="legenda" id="leg-grafo"></div>
+  </div>
+</section>
+
+<section class="griglia tre">
+  <div class="pannello">
+    <h2>A che punto siamo</h2>
+    <div id="numeri" class="numeri"></div>
+  </div>
+  <div class="pannello">
+    <h2 id="titolo-prova">L'assurdo</h2>
+    <div id="prova" class="prova"></div>
+  </div>
+  <div class="pannello">
+    <h2>Triangoli assurdi nel tempo</h2>
+    <p class="nota">3-cicli A→B→C→A: veri (linea piena) e attesi se le squadre fossero tutte uguali (tratteggio).</p>
+    <div id="grafico" class="contenitore-svg"></div>
+  </div>
+</section>
+
+<section class="griglia">
+  <div class="pannello">
+    <h2>Classifica al momento</h2>
+    <div id="classifica" class="tabella-scroll"></div>
+  </div>
+  <div class="pannello" id="pannello-squadre">
+    <h2>Che cosa guardare</h2>
+    <div id="spiegazione" class="spiegazione"></div>
+  </div>
+</section>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+
+<footer>
+  Risultati: <a href="https://github.com/openfootball/football.json">openfootball</a> (dominio pubblico), top 5 campionati europei 2016-17 … 2025-26.
+  La classifica è calcolata dai soli risultati (punti, differenza reti, gol fatti; senza penalizzazioni);
+  la Ligue 1 2019-20, interrotta, è ordinata per punti a partita. Le stesse definizioni sono in <code>codice/grafo.py</code> e <code>codice/hamilton.py</code>.
+</footer>
+
+<script src="js/dati.js"></script>
+<script src="js/grafo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
